@@ -1,38 +1,39 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { AsyncPipe, CommonModule } from '@angular/common';
 import { UsersService } from '../../services/users.service';
 import { AvatarComponent } from '../avatar/avatar.component';
-import {MatMenuModule} from '@angular/material/menu';
-import {MatButtonModule} from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
 import { User } from '../../models/user.model';
+import { UiFacade } from '../../store/ui/ui.facade';
+import { AuthFacade } from '../../store/auth/auth.facade';
 
 @Component({
   selector: 'app-header',
-  imports: [CommonModule, AvatarComponent, MatMenuModule,MatButtonModule,MatIcon,RouterLink, MatTableModule],
+  imports: [CommonModule, AvatarComponent, MatMenuModule, MatButtonModule, MatIcon, RouterLink, MatTableModule, AsyncPipe],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent {
   private readonly service = inject(UsersService);
   private readonly router = inject(Router)
 
-  public user : User | null = null;
+  private readonly authFacade = inject(AuthFacade);
+  private readonly uiFacade = inject(UiFacade);
 
-  ngOnInit(): void {
-    this.service.currentUser().subscribe({
-      next: (user) => {
-        this.user = user;
-      },
-      error: (err) => {
-        console.error('Error fetching current user:', err);
-      }
-    });
+  public readonly currentUser$ = this.authFacade.currentUser$;
+  public readonly isDarkTheme$ = this.uiFacade.isDarkTheme$;
+
+  public user: User | null = null;
+
+  goToSettings() {
+    this.router.navigate(['/settings'])
   }
 
-  goToSettings(){
-    this.router.navigate(['/settings'])
+  toggleTheme(): void {
+    this.uiFacade.toggleTheme();
   }
 }

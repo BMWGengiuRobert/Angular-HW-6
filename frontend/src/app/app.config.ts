@@ -18,6 +18,12 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { AUTH_FEATURE_KEY } from './shared/store/auth/auth.selectors';
 import { authReducer } from './shared/store/auth/auth.reducer';
 import { AuthEffects } from './shared/store/auth/auth.effects';
+import { UI_FEATURE_KEY } from './shared/store/ui/ui.selectors';
+import { uiReducer } from './shared/store/ui/ui.reducer';
+import { UiEffects } from './shared/store/ui/ui.effects';
+import { USER_TABLE_FEATURE_KEY } from './shared/store/user-table/user-table.selectors';
+import { userTableReducer } from './shared/store/user-table/user-table.reducer';
+import { UserTableEffects } from './shared/store/user-table/user-table.effects';
 
 const icons = [
   { name: 'angular-custom', svg: angularIcon },
@@ -41,8 +47,10 @@ export const appConfig: ApplicationConfig = {
     provideCustomIcons(),
     provideStore({
       [AUTH_FEATURE_KEY]: authReducer,
+      [UI_FEATURE_KEY]: uiReducer,
+      [USER_TABLE_FEATURE_KEY]: userTableReducer
     }),
-    provideEffects(AuthEffects),
+    provideEffects(AuthEffects, UiEffects, UserTableEffects),
     provideStoreDevtools({ maxAge: 25, logOnly: false })
   ],
 };

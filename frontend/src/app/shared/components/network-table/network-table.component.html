@@ -1,6 +1,17 @@
 <h1>Network</h1>
+
+@if (loading$ | async) {
+<mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+@else if (error$ | async) {
+<div class="error-message">
+    <mat-icon>error</mat-icon>
+    An error occurred while loading the network data. Please try again later.
+</div>
+}
+
 <div class="table-container">
-    <table mat-table [dataSource]="users" class="mat-elevation-z8">
+    <table mat-table [dataSource]="(users$ | async) ?? []" class="mat-elevation-z8">
 
         <ng-container matColumnDef="name">
             <th mat-header-cell *matHeaderCellDef> Name </th>

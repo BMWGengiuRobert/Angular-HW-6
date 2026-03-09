@@ -1,7 +1,11 @@
 export interface UiState {
-  isDarkTheme: boolean; 
+  isDarkTheme: boolean;
+  loading: boolean;
+  error: string | null;
 }
 
 export const initialUiState: UiState = {
-  isDarkTheme: false 
+  isDarkTheme: false,
+  loading: false,
+  error: null
 };
