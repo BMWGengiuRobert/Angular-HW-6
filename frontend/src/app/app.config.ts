@@ -3,7 +3,7 @@ import {
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
-  provideZoneChangeDetection,
+  provideZoneChangeDetection, isDevMode,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
@@ -12,6 +12,12 @@ import { provideHttpClient } from '@angular/common/http';
 import { angularIcon, cssIcon, gitIcon, htmlIcon, javascriptIcon, nestjsIcon, nodejsIcon, rxjsIcon, sqlIcon, typescriptIcon } from './shared/assets/icons';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
+import { provideStore } from '@ngrx/store';
+import { provideEffects } from '@ngrx/effects';
+import { provideStoreDevtools } from '@ngrx/store-devtools';
+import { AUTH_FEATURE_KEY } from './shared/store/auth/auth.selectors';
+import { authReducer } from './shared/store/auth/auth.reducer';
+import { AuthEffects } from './shared/store/auth/auth.effects';
 
 const icons = [
   { name: 'angular-custom', svg: angularIcon },
@@ -32,7 +38,12 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(),
-    provideCustomIcons()
+    provideCustomIcons(),
+    provideStore({
+      [AUTH_FEATURE_KEY]: authReducer,
+    }),
+    provideEffects(AuthEffects),
+    provideStoreDevtools({ maxAge: 25, logOnly: false })
   ],
 };
 
