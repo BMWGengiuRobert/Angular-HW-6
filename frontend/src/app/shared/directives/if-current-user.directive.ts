@@ -13,6 +13,7 @@ export class IfCurrentUserDirective implements OnInit {
 
   ngOnInit(): void {
     this.authFacade.currentUser$.subscribe((currentUser) => {
+      console.log('Current user ID:', currentUser);
       this.viewContainer.clear();
       if (this.appIfCurrentUser === currentUser?.id) {
         this.viewContainer.createEmbeddedView(this.templateRef);

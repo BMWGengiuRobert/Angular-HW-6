@@ -8,7 +8,7 @@ import { UsersService } from '../../services/users.service';
 import { User } from '../../models/user.model';
 import { ProfileSectionComponent } from './profile-section/profile-section.component';
 import { ActivatedRoute, Router } from '@angular/router';
-import { IfCurrentUserDirective } from '../../directives/current-user-directive/if-current-user.directive';
+import { IfCurrentUserDirective } from '../../directives/if-current-user.directive';
 
 @Component({
   selector: 'app-profile',

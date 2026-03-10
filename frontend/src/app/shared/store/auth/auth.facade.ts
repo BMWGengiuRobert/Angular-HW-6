@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { loadCurrentUser } from './auth.actions';
+import { loadCurrentUser, updateCurrentUser } from './auth.actions';
 import { selectAuthLoading, selectCurrentUser } from './auth.selectors';
+import { User } from '../../models/user.model';
 
 @Injectable({ providedIn: 'root' })
 export class AuthFacade {
@@ -12,5 +13,9 @@ export class AuthFacade {
 
   init(): void {
     this.store.dispatch(loadCurrentUser());
+  }
+
+  updateUser(user: User): void {
+    this.store.dispatch(updateCurrentUser({ user }));
   }
 }

@@ -6,6 +6,7 @@ import { Experience } from '../../../models/experience.model';
 import { Education } from '../../../models/education.model';
 import { MatIconModule } from '@angular/material/icon';
 import { RandomColorDirective } from '../../../directives/random-color-directive/random-color.directive';
+import { Skill } from '../../../models/skill.model';
 
 @Component({
   selector: 'app-profile-section',
@@ -19,5 +20,5 @@ export class ProfileSectionComponent {
   @Input() dateOfBirth?: string;
   @Input() experience?: Experience[];
   @Input() education?: Education[];
-  @Input() skills?: string[];
+  @Input() skills?: Skill[];
 }

@@ -1,4 +1,12 @@
-<h1>Network</h1>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-right: 1rem;">
+    <h1 style="margin-top: 0;">Network</h1>
+
+    <mat-form-field appearance="outline" style="width: 300px; margin-top: 1rem;">
+        <mat-label>Search users...</mat-label>
+        <input matInput [formControl]="searchControl" placeholder="Ex. 'mihai'">
+        <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+</div>
 
 @if (loading$ | async) {
 <mat-progress-bar mode="indeterminate"></mat-progress-bar>
@@ -47,4 +55,10 @@
         <tr mat-row (click)="goToUserProfile(row.id)" *matRowDef="let row; columns: displayedColumns;"
             [appHighlight]="row.headline"></tr>
     </table>
+
+    @if (preferences$ | async; as prefs) {
+    <mat-paginator [length]="500" [pageSize]="prefs.pagination.pageSize" [pageIndex]="prefs.pagination.pageNumber - 1"
+        [pageSizeOptions]="[5, 10, 25, 50]" (page)="onPageChange($event)">
+    </mat-paginator>
+    }
 </div>

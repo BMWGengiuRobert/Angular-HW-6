@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -10,6 +10,8 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { InfoIconDirective } from '../../directives/info-icon-directive/info-icon.directive';
 import { MatIconModule } from '@angular/material/icon';
 import { SaveButtonDirective } from '../../directives/save-button-directive/save-button.directive';
+import { AuthFacade } from '../../store/auth/auth.facade';
+import { Subscription } from 'rxjs';
 
 const URL_PATTERN = /^(https?:\/\/)[^\s/$.?#].[^\s]*$/;
 const PHONE_PATTERN = /^[+]?[0-9 \-().]{7,20}$/;
@@ -20,12 +22,15 @@ const PHONE_PATTERN = /^[+]?[0-9 \-().]{7,20}$/;
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
 })
-export class SettingsComponent implements OnInit {
+export class SettingsComponent implements OnInit, OnDestroy {
   private readonly formBuilder = inject(FormBuilder);
   private readonly userService = inject(UsersService);
+  private readonly authFacade = inject(AuthFacade);
 
   public currentUser: User | null = null;
   public saveError = false;
+
+  private userSubscription: Subscription | null = null;
 
   public settingsForm: FormGroup = this.formBuilder.group({
     firstName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(50)]],
@@ -41,21 +46,25 @@ export class SettingsComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.userService.currentUser().subscribe(user => {
-      this.settingsForm.setValue({
-        firstName: user.firstName,
-        lastName: user.lastName,
-        headline: user.headline,
-        profileImage: user.profileImage ?? '',
-        dateOfBirth: user.dateOfBirth,
-        location: user.location,
-        email: user.email,
-        phone: user.phone,
-        website: user.website,
-        about: user.about,
-      });
+    this.userSubscription = this.authFacade.currentUser$.subscribe(user => {
 
-      this.currentUser = user;
+      if (user) {
+        this.currentUser = user;
+
+        this.settingsForm.setValue({
+          firstName: user.firstName,
+          lastName: user.lastName,
+          headline: user.headline,
+          profileImage: user.profileImage ?? '',
+          dateOfBirth: user.dateOfBirth,
+          location: user.location,
+          email: user.email,
+          phone: user.phone,
+          website: user.website,
+          about: user.about,
+        });
+      }
+
     });
   }
 
@@ -69,13 +78,8 @@ export class SettingsComponent implements OnInit {
           ...this.settingsForm.value
         };
 
-        this.userService.updateUser(updatedUser).subscribe({
-          error: err => {
-            console.error('Error updating user:', err);
-            this.saveError = true;
-            setTimeout(() => (this.saveError = false), 4000);
-          },
-        });
+        this.authFacade.updateUser(updatedUser);
+
       } else {
         console.error('No current user found to update.');
       }
@@ -98,5 +102,9 @@ export class SettingsComponent implements OnInit {
         about: this.currentUser.about
       });
     }
+  }
+
+  ngOnDestroy(): void {
+    this.userSubscription?.unsubscribe();
   }
 }

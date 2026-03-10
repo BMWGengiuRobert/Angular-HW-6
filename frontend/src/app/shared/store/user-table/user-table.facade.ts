@@ -1,6 +1,6 @@
 import { inject, Injectable } from "@angular/core";
 import { Store } from "@ngrx/store";
-import { selectUserTableLoading } from "./user-table.selectors";
+import { selectUserTableLoading, selectUserTablePreferences } from "./user-table.selectors";
 import { selectUserTableUsers } from "./user-table.selectors";
 import { loadTableUsers, updateTablePreferences } from "./user-table.actions";
 import { TablePreferences } from "../../models/table-preferences.model";
@@ -12,7 +12,7 @@ export class UserTableFacade {
     public readonly usersTable$ = this.store.select(selectUserTableUsers);
     public readonly loadingUsersTable$ = this.store.select(selectUserTableLoading);
     public readonly errorUsersTable$ = this.store.select(selectUserTableLoading);
-    public readonly preferencesUsersTable$ = this.store.select(selectUserTableLoading);
+    public readonly preferencesUsersTable$ = this.store.select(selectUserTablePreferences);
 
     getUsersTable() {
         return this.store.dispatch(loadTableUsers());
